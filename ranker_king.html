@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ranker King</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root {
+  --bg:#0b0c10;--surface:#13141a;--card:#1a1c25;--border:#2a2d3e;
+  --accent:#e63946;--gold:#f4c430;--silver:#c0c0c0;--bronze:#cd7f32;
+  --text:#eef0f8;--muted:#6b7280;--rank-bg:#1e2030;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+/* HEADER */
+header{background:var(--bg);border-bottom:2px solid var(--accent);padding:18px 28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.header-left{display:flex;align-items:center;gap:14px;}
+header h1{font-family:'Bebas Neue',sans-serif;font-size:38px;letter-spacing:3px;color:var(--text);}
+header p{color:var(--muted);font-size:12px;margin-top:2px;}
+.header-icon{font-size:32px;}
+.header-actions{display:flex;gap:8px;flex-wrap:wrap;}
+.hbtn{background:var(--card);border:1px solid var(--border);color:var(--text);padding:8px 14px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;}
+.hbtn:hover{border-color:var(--accent);color:var(--accent);}
+.hbtn.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+/* TABS */
+.tabs{display:flex;gap:4px;padding:14px 24px 0;border-bottom:1px solid var(--border);}
+.tab{padding:10px 20px;border-radius:8px 8px 0 0;font-size:13px;font-weight:600;cursor:pointer;color:var(--muted);transition:all .2s;border:1px solid transparent;border-bottom:none;}
+.tab:hover{color:var(--text);}
+.tab.active{color:var(--text);background:var(--surface);border-color:var(--border);}
+
+/* MAIN LAYOUT */
+.layout{display:grid;grid-template-columns:1fr 350px;gap:0;max-width:1440px;margin:0 auto;padding:24px;min-height:calc(100vh - 130px);}
+
+/* POOL */
+.pool-section{padding-right:24px;}
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px;color:var(--muted);margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.section-title span{color:var(--text);}
+.controls{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;}
+.search-wrap{flex:1;min-width:160px;position:relative;}
+.search-wrap input{width:100%;background:var(--card);border:1px solid var(--border);color:var(--text);padding:9px 10px 9px 34px;border-radius:8px;font-size:13px;outline:none;transition:border-color .2s;}
+.search-wrap input:focus{border-color:var(--accent);}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px;pointer-events:none;}
+.sort-sel{background:var(--card);border:1px solid var(--border);color:var(--text);padding:9px 10px;border-radius:8px;font-size:12px;outline:none;cursor:pointer;}
+.rand-btn{background:var(--card);border:1px solid var(--border);color:var(--text);padding:9px 12px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;transition:all .2s;}
+.rand-btn:hover{border-color:var(--gold);color:var(--gold);}
+.filter-btns{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px;}
+.filter-btn{background:var(--card);border:1px solid var(--border);color:var(--muted);padding:6px 11px;border-radius:16px;font-size:11px;font-weight:600;cursor:pointer;transition:all .2s;white-space:nowrap;}
+.filter-btn:hover,.filter-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+/* PLATFORM FILTER */
+.plat-filter{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px;}
+.plat-btn{background:var(--card);border:1px solid var(--border);color:var(--muted);padding:5px 9px;border-radius:6px;font-size:11px;cursor:pointer;transition:all .2s;}
+.plat-btn:hover,.plat-btn.active{background:#1e2a40;border-color:#4a8fff;color:#4a8fff;}
+
+.game-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:9px;max-height:calc(100vh - 330px);overflow-y:auto;padding-right:4px;}
+.game-grid::-webkit-scrollbar{width:4px;}
+.game-grid::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+
+.game-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px 9px;cursor:pointer;transition:all .18s;position:relative;text-align:center;user-select:none;}
+.game-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 4px 20px rgba(230,57,70,.2);}
+.game-card.added{opacity:.35;pointer-events:none;}
+.game-card .emoji{font-size:26px;display:block;margin-bottom:5px;}
+.game-card .name{font-size:11px;font-weight:600;color:var(--text);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.game-card .meta{font-size:10px;color:var(--muted);margin-top:3px;display:flex;justify-content:center;gap:4px;flex-wrap:wrap;}
+.game-card .genre-badge{background:var(--border);padding:1px 5px;border-radius:4px;}
+.game-card .year-badge{color:var(--muted);}
+.plat-icons{font-size:9px;margin-top:3px;color:var(--muted);}
+.add-badge{position:absolute;top:5px;right:5px;background:var(--accent);color:#fff;font-size:9px;padding:1px 5px;border-radius:4px;font-weight:700;opacity:0;transition:opacity .2s;}
+.game-card:hover .add-badge{opacity:1;}
+
+/* CUSTOM GAME */
+.custom-add{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+.custom-add input{flex:1;min-width:120px;background:var(--card);border:1px solid var(--border);color:var(--text);padding:8px 10px;border-radius:8px;font-size:12px;outline:none;}
+.custom-add input:focus{border-color:var(--gold);}
+.custom-add .emoji-pick{background:var(--card);border:1px solid var(--border);color:var(--text);padding:8px;border-radius:8px;font-size:14px;cursor:pointer;width:40px;text-align:center;}
+.custom-add .add-custom-btn{background:var(--gold);color:#000;border:none;padding:8px 14px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;transition:background .2s;}
+.custom-add .add-custom-btn:hover{background:#d4a900;}
+
+/* RIGHT PANEL */
+.rank-panel{border-left:1px solid var(--border);padding-left:22px;position:sticky;top:24px;align-self:start;max-height:calc(100vh - 130px);overflow-y:auto;}
+.rank-panel::-webkit-scrollbar{width:3px;}
+.rank-panel::-webkit-scrollbar-thumb{background:var(--border);}
+.rank-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.counter{background:var(--accent);color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:16px;}
+
+/* USERNAME */
+.username-row{display:flex;gap:8px;margin-bottom:12px;align-items:center;}
+.username-row input{flex:1;background:var(--rank-bg);border:1px solid var(--border);color:var(--text);padding:8px 10px;border-radius:8px;font-size:12px;outline:none;}
+.username-row input:focus{border-color:var(--accent);}
+.username-row input::placeholder{color:var(--muted);}
+
+.rank-list{display:flex;flex-direction:column;gap:6px;}
+.rank-item{background:var(--rank-bg);border:1px solid var(--border);border-radius:10px;padding:8px 10px;display:flex;align-items:flex-start;gap:8px;transition:all .2s;cursor:grab;min-height:52px;}
+.rank-item:active{cursor:grabbing;}
+.rank-item.drag-over{border-color:var(--accent);background:#1e0a0e;}
+.rank-item.dragging{opacity:.4;}
+.rank-item.empty{border-style:dashed;cursor:default;opacity:.4;align-items:center;}
+.rank-num{font-family:'Bebas Neue',sans-serif;font-size:20px;width:24px;text-align:center;flex-shrink:0;margin-top:2px;}
+.rank-num.gold{color:var(--gold);}
+.rank-num.silver{color:var(--silver);}
+.rank-num.bronze{color:var(--bronze);}
+.rank-emoji{font-size:18px;flex-shrink:0;margin-top:2px;}
+.rank-info{flex:1;min-width:0;}
+.rank-name{font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rank-note{font-size:10px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:text;}
+.rank-note.editing{white-space:normal;overflow:visible;}
+.rank-note input{background:transparent;border:none;border-bottom:1px solid var(--accent);color:var(--muted);font-size:10px;width:100%;outline:none;}
+.stars{display:flex;gap:1px;margin-top:3px;}
+.star{font-size:10px;cursor:pointer;color:var(--border);transition:color .15s;}
+.star.on{color:var(--gold);}
+.rank-actions{display:flex;flex-direction:column;gap:3px;align-items:center;flex-shrink:0;}
+.rank-remove{background:none;border:none;color:var(--muted);cursor:pointer;font-size:13px;padding:1px 2px;line-height:1;transition:color .15s;}
+.rank-remove:hover{color:var(--accent);}
+.empty-slot{color:var(--muted);font-size:11px;font-style:italic;}
+
+/* ACTIONS */
+.actions{margin-top:14px;display:flex;flex-direction:column;gap:7px;}
+.btn{padding:10px 14px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;border:none;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:7px;letter-spacing:.4px;}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-primary:hover{background:#c1121f;}
+.btn-secondary{background:var(--card);border:1px solid var(--border);color:var(--text);}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent);}
+.btn-gold{background:var(--gold);color:#000;}
+.btn-gold:hover{background:#d4a900;}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+.theme-row{display:flex;gap:6px;margin-top:4px;}
+.theme-dot{width:22px;height:22px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:border-color .2s;}
+.theme-dot.active{border-color:#fff;}
+.export-format{display:flex;gap:6px;}
+.fmt-btn{flex:1;background:var(--card);border:1px solid var(--border);color:var(--muted);padding:7px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;text-align:center;transition:all .2s;}
+.fmt-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+/* TIER MODE */
+.tier-section{padding:24px;}
+.tier-row{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px;}
+.tier-label{width:50px;height:60px;display:flex;align-items:center;justify-content:center;border-radius:8px;font-family:'Bebas Neue',sans-serif;font-size:24px;font-weight:700;flex-shrink:0;cursor:pointer;}
+.tier-games{flex:1;background:var(--card);border:1px solid var(--border);border-radius:8px;min-height:60px;display:flex;flex-wrap:wrap;gap:6px;padding:8px;transition:background .2s;}
+.tier-games.drag-over{background:#1e2a1e;}
+.tier-chip{background:var(--rank-bg);border:1px solid var(--border);border-radius:6px;padding:5px 8px;font-size:11px;font-weight:600;cursor:grab;display:flex;align-items:center;gap:5px;transition:all .2s;}
+.tier-chip:hover{border-color:var(--accent);}
+.tier-chip .rm{background:none;border:none;color:var(--muted);cursor:pointer;font-size:10px;padding:0;line-height:1;}
+.tier-chip .rm:hover{color:var(--accent);}
+.tier-unranked{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;flex-wrap:wrap;gap:6px;max-height:200px;overflow-y:auto;margin-bottom:16px;}
+.tier-actions{display:flex;gap:8px;flex-wrap:wrap;}
+
+/* COMPARE */
+.compare-section{padding:24px;display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+.compare-col{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;}
+.compare-col h3{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:1px;margin-bottom:12px;color:var(--accent);}
+.compare-item{display:flex;align-items:center;gap:8px;padding:7px;border-radius:6px;margin-bottom:4px;font-size:12px;}
+.compare-item.match{background:#0f2a0f;border:1px solid #1a4a1a;}
+.compare-item.nomatch{background:var(--rank-bg);}
+.cmp-num{font-family:'Bebas Neue',sans-serif;font-size:16px;width:20px;text-align:center;color:var(--muted);}
+.overlap-box{margin-top:16px;background:var(--rank-bg);border:1px solid var(--border);border-radius:8px;padding:12px;text-align:center;}
+.overlap-box .big{font-family:'Bebas Neue',sans-serif;font-size:40px;color:var(--gold);}
+.overlap-box p{font-size:12px;color:var(--muted);margin-top:4px;}
+
+/* SHARE LINK */
+.share-box{margin-top:8px;display:flex;gap:6px;}
+.share-box input{flex:1;background:var(--rank-bg);border:1px solid var(--border);color:var(--text);padding:8px 10px;border-radius:8px;font-size:11px;outline:none;}
+
+/* TOAST */
+.toast{position:fixed;bottom:22px;right:22px;background:var(--card);border:1px solid var(--accent);color:var(--text);padding:11px 16px;border-radius:8px;font-size:13px;font-weight:600;opacity:0;transform:translateY(8px);transition:all .3s;z-index:9999;pointer-events:none;}
+.toast.show{opacity:1;transform:translateY(0);}
+
+/* EXPORT CARD */
+#export-card{position:fixed;left:-9999px;top:0;width:600px;background:#0b0c10;padding:40px;font-family:'Inter',sans-serif;color:#eef0f8;}
+#export-card.theme-neon{background:#001a00;}
+#export-card.theme-light{background:#f0f0f5;color:#111;}
+#export-card.theme-retro{background:#1a0a00;}
+.ex-title{font-family:'Bebas Neue',sans-serif;font-size:44px;letter-spacing:4px;text-align:center;margin-bottom:2px;color:#eef0f8;}
+.ex-title.neon{color:#00ff41;}
+.ex-title.retro{color:#ff8c00;}
+.ex-title.light{color:#111111;}
+.ex-by{text-align:center;color:#6b7280;font-size:13px;margin-bottom:8px;font-weight:600;}
+.ex-sub{text-align:center;color:#6b7280;font-size:11px;margin-bottom:28px;letter-spacing:2px;text-transform:uppercase;}
+.ex-row{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;margin-bottom:7px;border:1px solid #2a2d3e;}
+.ex-num{font-family:'Bebas Neue',sans-serif;font-size:28px;width:32px;text-align:center;}
+.ex-emoji{font-size:24px;}
+.ex-info{flex:1;}
+.ex-name{font-size:15px;font-weight:700;}
+.ex-note{font-size:11px;color:#6b7280;margin-top:1px;}
+.ex-stars{font-size:10px;color:#f4c430;margin-top:2px;}
+.ex-footer{text-align:center;color:#2a2d3e;font-size:10px;margin-top:22px;letter-spacing:1px;}
+
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr;}
+  .rank-panel{border-left:none;border-top:1px solid var(--border);padding-left:0;padding-top:20px;position:static;max-height:none;}
+  .pool-section{padding-right:0;}
+  .game-grid{max-height:360px;}
+  .compare-section{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <span class="header-icon">🎮</span>
+    <div>
+      <h1>RANKER KING</h1>
+      <p>Build your Top 10 · Rate · Export · Share</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="hbtn" onclick="randomGame()">🎲 Random</button>
+    <button class="hbtn" onclick="generateShareLink()">🔗 Share Link</button>
+    <button class="hbtn" id="theme-toggle" onclick="cycleTheme()">🌙 Theme</button>
+  </div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('top10',this)">🏆 Top 10</div>
+  <div class="tab" onclick="switchTab('tier',this)">📊 Tier List</div>
+  <div class="tab" onclick="switchTab('compare',this)">⚔️ Compare</div>
+</div>
+
+<!-- TOP 10 TAB -->
+<div id="tab-top10">
+<div class="layout">
+  <div class="pool-section">
+    <div class="section-title">🕹 <span>All Games</span> <small style="font-family:Inter;font-size:12px;letter-spacing:0;color:var(--muted);margin-left:8px;" id="game-count"></small></div>
+
+    <!-- Custom game -->
+    <div style="margin-bottom:10px;">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:6px;font-weight:600;">➕ ADD YOUR OWN GAME</div>
+      <div class="custom-add">
+        <input type="text" id="custom-emoji" class="emoji-pick" value="🎮" maxlength="2">
+        <input type="text" id="custom-name" placeholder="Game name..." maxlength="40">
+        <input type="text" id="custom-genre" placeholder="Genre..." maxlength="20" style="width:90px;flex:none;">
+        <input type="number" id="custom-year" placeholder="Year" maxlength="4" style="width:60px;flex:none;">
+        <button class="add-custom-btn" onclick="addCustomGame()">Add</button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search" placeholder="Search games..." oninput="filterGames()">
+      </div>
+      <select class="sort-sel" onchange="sortGames(this.value)">
+        <option value="default">Sort: Default</option>
+        <option value="alpha">A → Z</option>
+        <option value="year-new">Newest first</option>
+        <option value="year-old">Oldest first</option>
+        <option value="genre">By genre</option>
+      </select>
+      <button class="rand-btn" onclick="randomGame()">🎲 Surprise me</button>
+    </div>
+
+    <div class="filter-btns" id="filter-btns"></div>
+
+    <div class="plat-filter" id="plat-btns"></div>
+
+    <div class="game-grid" id="game-grid"></div>
+  </div>
+
+  <!-- RIGHT: Top 10 -->
+  <div class="rank-panel">
+    <div class="rank-header">
+      <div class="section-title" style="margin-bottom:0">🏆 <span>Your Top 10</span></div>
+      <span class="counter" id="counter">0/10</span>
+    </div>
+
+    <div class="username-row">
+      <input type="text" id="username" placeholder="Your name (shown on export)" maxlength="30">
+    </div>
+
+    <div class="rank-list" id="rank-list"></div>
+
+    <!-- Export options -->
+    <div style="margin-top:14px;">
+      <div style="font-size:11px;color:var(--muted);font-weight:600;margin-bottom:6px;">🎨 EXPORT THEME</div>
+      <div class="theme-row">
+        <div class="theme-dot active" style="background:#e63946;" title="Dark Red" onclick="setExportTheme('dark',this)"></div>
+        <div class="theme-dot" style="background:#00ff41;" title="Neon" onclick="setExportTheme('neon',this)"></div>
+        <div class="theme-dot" style="background:#f0f0f5;border-color:#aaa;" title="Light" onclick="setExportTheme('light',this)"></div>
+        <div class="theme-dot" style="background:#ff8c00;" title="Retro" onclick="setExportTheme('retro',this)"></div>
+      </div>
+      <div style="font-size:11px;color:var(--muted);font-weight:600;margin-top:10px;margin-bottom:6px;">📐 FORMAT</div>
+      <div class="export-format">
+        <div class="fmt-btn active" onclick="setFormat('standard',this)">Standard</div>
+        <div class="fmt-btn" onclick="setFormat('story',this)">Story (9:16)</div>
+        <div class="fmt-btn" onclick="setFormat('wide',this)">Wide</div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="export-btn" onclick="exportImage()" disabled>📸 Save as Image</button>
+      <button class="btn btn-gold" onclick="generateShareLink()">🔗 Copy Share Link</button>
+      <button class="btn btn-secondary" onclick="clearAll()">🗑 Clear All</button>
+    </div>
+
+    <div class="share-box" id="share-box" style="display:none;">
+      <input type="text" id="share-url" readonly onclick="this.select()">
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- TIER LIST TAB -->
+<div id="tab-tier" style="display:none;">
+<div class="tier-section">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+    <div class="section-title">📊 <span>Tier List</span></div>
+    <div class="tier-actions">
+      <button class="btn btn-primary" style="padding:8px 14px;font-size:12px;" onclick="exportTier()">📸 Export Tier List</button>
+      <button class="btn btn-secondary" style="padding:8px 14px;font-size:12px;" onclick="clearTier()">🗑 Clear</button>
+    </div>
+  </div>
+  <div style="font-size:12px;color:var(--muted);margin-bottom:16px;">Drag games from the pool below into tiers · Click tier label to rename</div>
+
+  <div id="tier-rows"></div>
+
+  <div style="font-size:11px;color:var(--muted);font-weight:600;margin-bottom:8px;margin-top:8px;">UNRANKED GAMES — drag into a tier</div>
+  <div class="tier-unranked" id="tier-unranked"></div>
+</div>
+</div>
+
+<!-- COMPARE TAB -->
+<div id="tab-compare" style="display:none;">
+<div class="compare-section">
+  <div class="compare-col">
+    <h3>📋 Your List</h3>
+    <div id="cmp-mine"></div>
+  </div>
+  <div class="compare-col">
+    <h3>📋 Friend's List</h3>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Paste a share link or manually pick games below:</div>
+    <div id="cmp-friend-list"></div>
+    <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;" id="cmp-friend-controls"></div>
+  </div>
+</div>
+<div style="padding:0 24px 24px;">
+  <div class="overlap-box" id="overlap-box">
+    <div class="big" id="overlap-pct">—</div>
+    <p id="overlap-desc">Build your Top 10 to compare</p>
+  </div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="export-card"></div>
+
+<script>
+// ============ DATA ============
+const GAMES = [
+  {name:"Clair Obscur: Expedition 33",emoji:"📜",genre:"RPG",year:2025,platforms:["PC", "PS", "Xbox"]},
+  {name:"Death Stranding 2",emoji:"🗺️",genre:"Action-Adventure",year:2025,platforms:["PC", "PS", "Xbox"]},
+  {name:"Monster Hunter Wilds",emoji:"⚔️",genre:"Action RPG",year:2025,platforms:["PC", "PS", "Xbox"]},
+  {name:"GTA 6",emoji:"🌍",genre:"Open World",year:2025,platforms:["PC", "PS", "Xbox"]},
+  {name:"Astro Bot",emoji:"🍄",genre:"Platformer",year:2024,platforms:["PC", "PS", "Xbox"]},
+  {name:"Black Myth: Wukong",emoji:"⚔️",genre:"Action RPG",year:2024,platforms:["PC", "PS", "Xbox"]},
+  {name:"Helldivers 2",emoji:"🪲",genre:"Co-op Shooter",year:2024,platforms:["PC", "PS", "Xbox"]},
+  {name:"S.T.A.L.K.E.R. 2: Heart of Chornobyl",emoji:"🔫",genre:"FPS",year:2024,platforms:["PC", "PS", "Xbox"]},
+  {name:"Baldur's Gate 3",emoji:"📜",genre:"RPG",year:2023,platforms:["PC", "PS", "Xbox"]},
+  {name:"The Legend of Zelda: Tears of the Kingdom",emoji:"🗺️",genre:"Action-Adventure",year:2023,platforms:["PC", "PS", "Xbox"]},
+  {name:"Alan Wake 2",emoji:"🧟",genre:"Survival Horror",year:2023,platforms:["PC", "PS", "Xbox"]},
+  {name:"Counter-Strike 2",emoji:"🛡️",genre:"Tactical Shooter",year:2023,platforms:["PC", "PS", "Xbox"]},
+  {name:"Elden Ring",emoji:"⚔️",genre:"Action RPG",year:2022,platforms:["PC", "PS", "Xbox"]},
+  {name:"God of War Ragnarök",emoji:"🗺️",genre:"Action-Adventure",year:2022,platforms:["PC", "PS", "Xbox"]},
+  {name:"Stray",emoji:"🧭",genre:"Adventure",year:2022,platforms:["PC", "PS", "Xbox"]},
+  {name:"Call of Duty: Modern Warfare II",emoji:"🔫",genre:"FPS",year:2022,platforms:["PC", "PS", "Xbox"]},
+  {name:"It Takes Two",emoji:"💑",genre:"Co-op Adventure",year:2021,platforms:["PC", "PS", "Xbox"]},
+  {name:"Returnal",emoji:"🌀",genre:"Roguelike Shooter",year:2021,platforms:["PC", "PS", "Xbox"]},
+  {name:"Forza Horizon 5",emoji:"🏎️",genre:"Racing",year:2021,platforms:["PC", "PS", "Xbox"]},
+  {name:"Resident Evil Village",emoji:"🧟",genre:"Survival Horror",year:2021,platforms:["PC", "PS", "Xbox"]},
+  {name:"Hades",emoji:"🎲",genre:"Roguelike",year:2020,platforms:["PC", "PS", "Xbox"]},
+  {name:"The Last of Us Part II",emoji:"🗺️",genre:"Action-Adventure",year:2020,platforms:["PC", "PS", "Xbox"]},
+  {name:"Cyberpunk 2077",emoji:"📜",genre:"RPG",year:2020,platforms:["PC", "PS", "Xbox"]},
+  {name:"Ghost of Tsushima",emoji:"🗺️",genre:"Action-Adventure",year:2020,platforms:["PC", "PS", "Xbox"]},
+  {name:"Final Fantasy VII Remake",emoji:"📜",genre:"RPG",year:2020,platforms:["PC", "PS", "Xbox"]},
+  {name:"Persona 5 Royal",emoji:"📜",genre:"RPG",year:2020,platforms:["PC", "PS", "Xbox"]},
+  {name:"Valorant",emoji:"🛡️",genre:"Tactical Shooter",year:2020,platforms:["PC", "PS", "Xbox"]},
+  {name:"Sekiro: Shadows Die Twice",emoji:"⚡",genre:"Action",year:2019,platforms:["PC", "PS", "Xbox"]},
+  {name:"Control",emoji:"🗺️",genre:"Action-Adventure",year:2019,platforms:["PC", "PS", "Xbox"]},
+  {name:"Apex Legends",emoji:"🎯",genre:"Battle Royale Shooter",year:2019,platforms:["PC", "PS", "Xbox"]},
+  {name:"Death Stranding",emoji:"⚡",genre:"Action",year:2019,platforms:["PC", "PS", "Xbox"]},
+  {name:"Call of Duty: Modern Warfare",emoji:"🔫",genre:"FPS",year:2019,platforms:["PC", "PS", "Xbox"]},
+  {name:"Red Dead Redemption 2",emoji:"🗺️",genre:"Action-Adventure",year:2018,platforms:["PC", "PS", "Xbox"]},
+  {name:"God of War",emoji:"🗺️",genre:"Action-Adventure",year:2018,platforms:["PC", "PS", "Xbox"]},
+  {name:"Marvel's Spider-Man",emoji:"🗺️",genre:"Action-Adventure",year:2018,platforms:["PC", "PS", "Xbox"]},
+  {name:"Detroit: Become Human",emoji:"🎭",genre:"Interactive Drama",year:2018,platforms:["PC", "PS", "Xbox"]},
+  {name:"Fortnite",emoji:"🪂",genre:"Battle Royale",year:2018,platforms:["PC", "PS", "Xbox"]},
+  {name:"The Legend of Zelda: Breath of the Wild",emoji:"🗺️",genre:"Action-Adventure",year:2017,platforms:["PC", "PS", "Xbox"]},
+  {name:"Persona 5",emoji:"📜",genre:"RPG",year:2017,platforms:["PC", "PS", "Xbox"]},
+  {name:"Horizon Zero Dawn",emoji:"⚔️",genre:"Action RPG",year:2017,platforms:["PC", "PS", "Xbox"]},
+  {name:"Cuphead",emoji:"☕",genre:"Run and Gun",year:2017,platforms:["PC", "PS", "Xbox"]},
+  {name:"Nioh",emoji:"⚔️",genre:"Action RPG",year:2017,platforms:["PC", "PS", "Xbox"]},
+  {name:"PUBG: Battlegrounds",emoji:"🪂",genre:"Battle Royale",year:2017,platforms:["PC", "PS", "Xbox"]},
+  {name:"Destiny 2",emoji:"🎮",genre:"Shooter",year:2017,platforms:["PC", "PS", "Xbox"]},
+  {name:"DOOM",emoji:"🔫",genre:"FPS",year:2016,platforms:["PC", "PS", "Xbox"]},
+  {name:"Uncharted 4: A Thief's End",emoji:"🗺️",genre:"Action-Adventure",year:2016,platforms:["PC", "PS", "Xbox"]},
+  {name:"Dark Souls III",emoji:"⚔️",genre:"Action RPG",year:2016,platforms:["PC", "PS", "Xbox"]},
+  {name:"Overwatch",emoji:"🦸",genre:"Hero Shooter",year:2016,platforms:["PC", "PS", "Xbox"]},
+  {name:"Ratchet & Clank",emoji:"🗺️",genre:"Action-Adventure",year:2016,platforms:["PC", "PS", "Xbox"]},
+  {name:"The Witcher 3: Wild Hunt",emoji:"📜",genre:"RPG",year:2015,platforms:["PC", "PS", "Xbox"]},
+  {name:"Bloodborne",emoji:"⚔️",genre:"Action RPG",year:2015,platforms:["PC", "PS", "Xbox"]},
+  {name:"Metal Gear Solid V: The Phantom Pain",emoji:"🥷",genre:"Stealth",year:2015,platforms:["PC", "PS", "Xbox"]},
+  {name:"Fallout 4",emoji:"📜",genre:"RPG",year:2015,platforms:["PC", "PS", "Xbox"]},
+  {name:"Rocket League",emoji:"⚽",genre:"Sports",year:2015,platforms:["PC", "PS", "Xbox"]},
+  {name:"Until Dawn",emoji:"👻",genre:"Horror / Adventure",year:2015,platforms:["PC", "PS", "Xbox"]},
+  {name:"Middle-earth: Shadow of Mordor",emoji:"🗺️",genre:"Action-Adventure",year:2014,platforms:["PC", "PS", "Xbox"]},
+  {name:"Dragon Age: Inquisition",emoji:"📜",genre:"RPG",year:2014,platforms:["PC", "PS", "Xbox"]},
+  {name:"Dark Souls II",emoji:"⚔️",genre:"Action RPG",year:2014,platforms:["PC", "PS", "Xbox"]},
+  {name:"Alien: Isolation",emoji:"🧟",genre:"Survival Horror",year:2014,platforms:["PC", "PS", "Xbox"]},
+  {name:"inFAMOUS: Second Son",emoji:"🗺️",genre:"Action-Adventure",year:2014,platforms:["PC", "PS", "Xbox"]},
+  {name:"Far Cry 4",emoji:"🌐",genre:"Open World FPS",year:2014,platforms:["PC", "PS", "Xbox"]},
+  {name:"The Last of Us Remastered",emoji:"🗺️",genre:"Action-Adventure",year:2014,platforms:["PC", "PS", "Xbox"]},
+  {name:"Grand Theft Auto V",emoji:"🌍",genre:"Open World",year:2013,platforms:["PC", "PS", "Xbox"]},
+  {name:"The Last of Us",emoji:"🗺️",genre:"Action-Adventure",year:2013,platforms:["PC", "PS", "Xbox"]},
+  {name:"BioShock Infinite",emoji:"🎮",genre:"Shooter",year:2013,platforms:["PC", "PS", "Xbox"]},
+  {name:"Tomb Raider",emoji:"🗺️",genre:"Action-Adventure",year:2013,platforms:["PC", "PS", "Xbox"]},
+  {name:"Resogun",emoji:"👾",genre:"Arcade Shooter",year:2013,platforms:["PC", "PS", "Xbox"]},
+  {name:"Killzone: Shadow Fall",emoji:"🔫",genre:"FPS",year:2013,platforms:["PC", "PS", "Xbox"]},
+  {name:"Journey",emoji:"🧭",genre:"Adventure",year:2012,platforms:["PC", "PS", "Xbox"]},
+  {name:"Far Cry 3",emoji:"🌐",genre:"Open World FPS",year:2012,platforms:["PC", "PS", "Xbox"]},
+  {name:"Borderlands 2",emoji:"💰",genre:"Loot Shooter",year:2012,platforms:["PC", "PS", "Xbox"]},
+  {name:"The Elder Scrolls V: Skyrim",emoji:"📜",genre:"RPG",year:2011,platforms:["PC", "PS", "Xbox"]},
+  {name:"Portal 2",emoji:"🧩",genre:"Puzzle",year:2011,platforms:["PC", "PS", "Xbox"]},
+  {name:"Dark Souls",emoji:"⚔️",genre:"Action RPG",year:2011,platforms:["PC", "PS", "Xbox"]},
+  {name:"Minecraft",emoji:"⛏️",genre:"Sandbox",year:2011,platforms:["PC", "PS", "Xbox"]},
+  {name:"Mass Effect 2",emoji:"📜",genre:"RPG",year:2010,platforms:["PC", "PS", "Xbox"]},
+  {name:"Red Dead Redemption",emoji:"🗺️",genre:"Action-Adventure",year:2010,platforms:["PC", "PS", "Xbox"]},
+  {name:"Super Mario Galaxy 2",emoji:"🍄",genre:"Platformer",year:2010,platforms:["PC", "PS", "Xbox"]},
+  {name:"StarCraft II: Wings of Liberty",emoji:"🏰",genre:"RTS",year:2010,platforms:["PC", "PS", "Xbox"]},
+  {name:"Uncharted 2: Among Thieves",emoji:"🗺️",genre:"Action-Adventure",year:2009,platforms:["PC", "PS", "Xbox"]},
+  {name:"Batman: Arkham Asylum",emoji:"🗺️",genre:"Action-Adventure",year:2009,platforms:["PC", "PS", "Xbox"]},
+  {name:"Call of Duty: Modern Warfare 2",emoji:"🔫",genre:"FPS",year:2009,platforms:["PC", "PS", "Xbox"]},
+  {name:"Minecraft Beta",emoji:"⛏️",genre:"Sandbox",year:2009,platforms:["PC", "PS", "Xbox"]},
+  {name:"Grand Theft Auto IV",emoji:"🌍",genre:"Open World",year:2008,platforms:["PC", "PS", "Xbox"]},
+  {name:"Fallout 3",emoji:"📜",genre:"RPG",year:2008,platforms:["PC", "PS", "Xbox"]},
+  {name:"Left 4 Dead",emoji:"🤝",genre:"Co-op FPS",year:2008,platforms:["PC", "PS", "Xbox"]},
+  {name:"LittleBigPlanet",emoji:"🍄",genre:"Platformer",year:2008,platforms:["PC", "PS", "Xbox"]},
+  {name:"Super Mario Galaxy",emoji:"🍄",genre:"Platformer",year:2007,platforms:["PC", "PS", "Xbox"]},
+  {name:"BioShock",emoji:"🔫",genre:"FPS",year:2007,platforms:["PC", "PS", "Xbox"]},
+  {name:"Call of Duty 4: Modern Warfare",emoji:"🔫",genre:"FPS",year:2007,platforms:["PC", "PS", "Xbox"]},
+  {name:"The Orange Box",emoji:"🔫",genre:"FPS",year:2007,platforms:["PC", "PS", "Xbox"]},
+  {name:"The Elder Scrolls IV: Oblivion",emoji:"📜",genre:"RPG",year:2006,platforms:["PC", "PS", "Xbox"]},
+  {name:"Okami",emoji:"🗺️",genre:"Action-Adventure",year:2006,platforms:["PC", "PS", "Xbox"]},
+  {name:"Gears of War",emoji:"🎯",genre:"Third-Person Shooter",year:2006,platforms:["PC", "PS", "Xbox"]},
+  {name:"Wii Sports",emoji:"⚽",genre:"Sports",year:2006,platforms:["Switch", "Mobile"]},
+  {name:"Resident Evil 4",emoji:"🧟",genre:"Survival Horror",year:2005,platforms:["PC", "PS", "Xbox"]},
+  {name:"Shadow of the Colossus",emoji:"🧭",genre:"Adventure",year:2005,platforms:["PC", "PS", "Xbox"]},
+  {name:"God of War",emoji:"🗺️",genre:"Action-Adventure",year:2005,platforms:["PC", "PS", "Xbox"]},
+  {name:"Nintendogs",emoji:"🏠",genre:"Simulation",year:2005,platforms:["Switch", "Mobile"]},
+  {name:"Grand Theft Auto: San Andreas",emoji:"🌍",genre:"Open World",year:2004,platforms:["PC", "PS", "Xbox"]},
+  {name:"Half-Life 2",emoji:"🔫",genre:"FPS",year:2004,platforms:["PC", "PS", "Xbox"]},
+  {name:"World of Warcraft",emoji:"🔮",genre:"MMORPG",year:2004,platforms:["PC", "PS", "Xbox"]},
+  {name:"Metal Gear Solid 3: Snake Eater",emoji:"🥷",genre:"Stealth",year:2004,platforms:["PC", "PS", "Xbox"]},
+  {name:"Star Wars: Knights of the Old Republic",emoji:"📜",genre:"RPG",year:2003,platforms:["PC", "PS", "Xbox"]},
+  {name:"Prince of Persia: The Sands of Time",emoji:"🗺️",genre:"Action-Adventure",year:2003,platforms:["PC", "PS", "Xbox"]},
+  {name:"Madden NFL 2004",emoji:"⚽",genre:"Sports",year:2003,platforms:["PC", "PS", "Xbox"]},
+  {name:"Metroid Prime",emoji:"🔫",genre:"FPS",year:2002,platforms:["PC", "PS", "Xbox"]},
+  {name:"Kingdom Hearts",emoji:"⚔️",genre:"Action RPG",year:2002,platforms:["PC", "PS", "Xbox"]},
+  {name:"Warcraft III: Reign of Chaos",emoji:"♟️",genre:"Strategy",year:2002,platforms:["PC", "PS", "Xbox"]},
+  {name:"The Elder Scrolls III: Morrowind",emoji:"📜",genre:"RPG",year:2002,platforms:["PC", "PS", "Xbox"]},
+  {name:"Halo: Combat Evolved",emoji:"🔫",genre:"FPS",year:2001,platforms:["PC", "PS", "Xbox"]},
+  {name:"Grand Theft Auto III",emoji:"🌍",genre:"Open World",year:2001,platforms:["PC", "PS", "Xbox"]},
+  {name:"Max Payne",emoji:"💥",genre:"Action Shooter",year:2001,platforms:["PC", "PS", "Xbox"]},
+  {name:"Black & White",emoji:"♟️",genre:"Strategy",year:2001,platforms:["PC", "PS", "Xbox"]},
+  {name:"Diablo II",emoji:"⚔️",genre:"Action RPG",year:2000,platforms:["PC", "PS", "Xbox"]},
+  {name:"The Sims",emoji:"🏠",genre:"Simulation",year:2000,platforms:["Switch", "Mobile"]},
+  {name:"Final Fantasy IX",emoji:"📜",genre:"RPG",year:2000,platforms:["PC", "PS", "Xbox"]},
+  {name:"Perfect Dark",emoji:"🔫",genre:"FPS",year:2000,platforms:["PC", "PS", "Xbox"]},
+  {name:"Days Gone",emoji:"🧟",genre:"Open World Survival",year:2019,platforms:["PC", "PS"]},
+  {name:"Marvel's Spider-Man: Game of the Year Edition",emoji:"🕸️",genre:"Action-Adventure",year:2019,platforms:["PS"]},
+  {name:"Uncharted: The Lost Legacy",emoji:"🗺️",genre:"Action-Adventure",year:2017,platforms:["PC", "PS"]},
+  {name:"Horizon Forbidden West",emoji:"⚔️",genre:"Action RPG",year:2022,platforms:["PC", "PS"]},
+  {name:"The Last Guardian",emoji:"🧭",genre:"Adventure",year:2016,platforms:["PS"]},
+  {name:"Until Dawn: Rush of Blood",emoji:"👻",genre:"Horror",year:2016,platforms:["PS"]},
+  {name:"Gran Turismo Sport",emoji:"🏎️",genre:"Racing",year:2017,platforms:["PS"]},
+  {name:"Gran Turismo 7",emoji:"🏎️",genre:"Racing",year:2022,platforms:["PC", "PS"]},
+  {name:"Knack",emoji:"🧱",genre:"Platformer",year:2013,platforms:["PS"]},
+  {name:"Killzone Shadow Fall: Intercept",emoji:"🔫",genre:"FPS",year:2014,platforms:["PS"]},
+  {name:"inFAMOUS Second Son",emoji:"⚡",genre:"Action-Adventure",year:2014,platforms:["PS"]},
+  {name:"Bloodborne: The Old Hunters",emoji:"⚔️",genre:"Action RPG",year:2015,platforms:["PS"]},
+  {name:"Driveclub",emoji:"🏎️",genre:"Racing",year:2014,platforms:["PS"]},
+  {name:"Until Dawn",emoji:"👻",genre:"Horror / Adventure",year:2015,platforms:["PC", "PS"]},
+  {name:"Detroit: Become Human",emoji:"🎭",genre:"Interactive Drama",year:2018,platforms:["PC", "PS"]},
+  {name:"Days Gone: Director's Cut",emoji:"🧟",genre:"Open World Survival",year:2021,platforms:["PC", "PS"]},
+  {name:"MediEvil",emoji:"💀",genre:"Action-Adventure",year:2019,platforms:["PS"]},
+  {name:"Concrete Genie",emoji:"🎨",genre:"Adventure",year:2019,platforms:["PS"]},
+  {name:"Dreams",emoji:"🌙",genre:"Sandbox Creation",year:2020,platforms:["PS"]},
+  {name:"Crash Bandicoot N. Sane Trilogy",emoji:"🦊",genre:"Platformer",year:2017,platforms:["PC", "PS", "Xbox", "Switch"]},
+  {name:"Spyro Reignited Trilogy",emoji:"🐉",genre:"Platformer",year:2018,platforms:["PC", "PS", "Xbox", "Switch"]},
+  {name:"NieR: Automata",emoji:"🤖",genre:"Action RPG",year:2017,platforms:["PC", "PS", "Xbox"]},
+  {name:"Yakuza 0",emoji:"🥋",genre:"Action-Adventure",year:2015,platforms:["PC", "PS", "Xbox"]},
+  {name:"Roblox",emoji:"🧱",genre:"Sandbox",year:2006,platforms:["PC", "Mobile", "Xbox"]},
+  {name:"PK XD",emoji:"🌈",genre:"Social Sandbox",year:2018,platforms:["Mobile"]},
+  {name:"League of Legends",emoji:"🏆",genre:"MOBA",year:2009,platforms:["PC"]},
+  {name:"Dota 2",emoji:"🏆",genre:"MOBA",year:2013,platforms:["PC"]},
+  {name:"Counter-Strike 2",emoji:"🏆",genre:"Tactical Shooter",year:2023,platforms:["PC"]},
+  {name:"Valorant",emoji:"🏆",genre:"Tactical Shooter",year:2020,platforms:["PC"]},
+  {name:"Overwatch 2",emoji:"🏆",genre:"Hero Shooter",year:2022,platforms:["PC", "PS", "Xbox"]},
+  {name:"Rainbow Six Siege",emoji:"🏆",genre:"Tactical Shooter",year:2015,platforms:["PC", "PS", "Xbox"]},
+  {name:"Apex Legends",emoji:"🏆",genre:"Battle Royale Shooter",year:2019,platforms:["PC", "PS", "Xbox"]},
+  {name:"Fortnite",emoji:"🏆",genre:"Battle Royale",year:2017,platforms:["PC", "PS", "Xbox", "Switch", "Mobile"]},
+  {name:"PUBG: Battlegrounds",emoji:"🏆",genre:"Battle Royale",year:2017,platforms:["PC", "PS", "Xbox", "Mobile"]},
+  {name:"Rocket League",emoji:"🏆",genre:"Sports",year:2015,platforms:["PC", "PS", "Xbox", "Switch"]},
+  {name:"StarCraft II",emoji:"🏆",genre:"RTS",year:2010,platforms:["PC"]},
+  {name:"Hearthstone",emoji:"🏆",genre:"Card Game",year:2014,platforms:["PC", "Mobile"]},
+  {name:"Street Fighter 6",emoji:"🏆",genre:"Fighting",year:2023,platforms:["PC", "PS", "Xbox"]},
+  {name:"Tekken 8",emoji:"🏆",genre:"Fighting",year:2024,platforms:["PC", "PS", "Xbox"]},
+  {name:"Super Smash Bros. Ultimate",emoji:"🏆",genre:"Fighting",year:2018,platforms:["Switch"]},
+  {name:"Mobile Legends: Bang Bang",emoji:"🏆",genre:"MOBA",year:2016,platforms:["Mobile"]},
+  {name:"Clash Royale",emoji:"🏆",genre:"Strategy",year:2016,platforms:["Mobile"]},
+  {name:"Call of Duty: Warzone",emoji:"🏆",genre:"Battle Royale Shooter",year:2020,platforms:["PC", "PS", "Xbox"]},
+  {name:"Halo Infinite",emoji:"🏆",genre:"FPS",year:2021,platforms:["PC", "Xbox"]},
+  {name:"Age of Empires II",emoji:"🏆",genre:"RTS",year:1999,platforms:["PC"]},
+  {name:"EA Sports FC 25",emoji:"⚽",genre:"Sports",year:2024,platforms:["PC", "PS", "Xbox", "Switch", "Mobile"]},
+  {name:"EA Sports FC 24",emoji:"⚽",genre:"Sports",year:2023,platforms:["PC", "PS", "Xbox", "Switch"]},
+  {name:"FIFA 23",emoji:"⚽",genre:"Sports",year:2022,platforms:["PC", "PS", "Xbox", "Switch"]},
+  {name:"FIFA 22",emoji:"⚽",genre:"Sports",year:2021,platforms:["PC", "PS", "Xbox", "Switch"]},
+  {name:"FIFA 21",emoji:"⚽",genre:"Sports",year:2020,platforms:["PC", "PS", "Xbox", "Switch"]},
+  {name:"FIFA 20",emoji:"⚽",genre:"Sports",year:2019,platforms:["PC", "PS", "Xbox", "Switch"]},
+  {name:"FIFA 19",emoji:"⚽",genre:"Sports",year:2018,platforms:["PC", "PS", "Xbox", "Switch"]},
+  {name:"FIFA 18",emoji:"⚽",genre:"Sports",year:2017,platforms:["PC", "PS", "Xbox", "Switch"]},
+  {name:"FIFA 17",emoji:"⚽",genre:"Sports",year:2016,platforms:["PC", "PS", "Xbox"]},
+  {name:"FIFA 16",emoji:"⚽",genre:"Sports",year:2015,platforms:["PC", "PS", "Xbox"]},
+  {name:"FIFA 15",emoji:"⚽",genre:"Sports",year:2014,platforms:["PC", "PS", "Xbox"]},
+  {name:"FIFA 14",emoji:"⚽",genre:"Sports",year:2013,platforms:["PC", "PS", "Xbox"]},
+  {name:"FIFA 13",emoji:"⚽",genre:"Sports",year:2012,platforms:["PC", "PS", "Xbox"]},
+  {name:"FIFA 12",emoji:"⚽",genre:"Sports",year:2011,platforms:["PC", "PS", "Xbox"]},
+  {name:"FIFA 11",emoji:"⚽",genre:"Sports",year:2010,platforms:["PC", "PS", "Xbox"]},
+  {name:"FIFA 10",emoji:"⚽",genre:"Sports",year:2009,platforms:["PC", "PS", "Xbox"]},
+  {name:"FIFA 09",emoji:"⚽",genre:"Sports",year:2008,platforms:["PC", "PS", "Xbox"]},
+  {name:"FIFA 08",emoji:"⚽",genre:"Sports",year:2007,platforms:["PC", "PS", "Xbox"]},
+  {name:"FIFA 07",emoji:"⚽",genre:"Sports",year:2006,platforms:["PC", "PS", "Xbox"]},
+  {name:"FIFA 06",emoji:"⚽",genre:"Sports",year:2005,platforms:["PC", "PS", "Xbox"]},
+  {name:"FIFA 2005",emoji:"⚽",genre:"Sports",year:2004,platforms:["PC", "PS", "Xbox"]},
+  {name:"FIFA 2004",emoji:"⚽",genre:"Sports",year:2003,platforms:["PC", "PS", "Xbox"]},
+  {name:"FIFA 2003",emoji:"⚽",genre:"Sports",year:2002,platforms:["PC", "PS", "Xbox"]},
+  {name:"FIFA 2002",emoji:"⚽",genre:"Sports",year:2001,platforms:["PC", "PS"]},
+  {name:"FIFA 2001",emoji:"⚽",genre:"Sports",year:2000,platforms:["PC", "PS"]},
+  {name:"FIFA 2000",emoji:"⚽",genre:"Sports",year:1999,platforms:["PC", "PS"]},
+  {name:"FIFA 99",emoji:"⚽",genre:"Sports",year:1998,platforms:["PC", "PS"]},
+  {name:"FIFA 98: Road to World Cup",emoji:"⚽",genre:"Sports",year:1997,platforms:["PC", "PS"]},
+  {name:"FIFA 97",emoji:"⚽",genre:"Sports",year:1996,platforms:["PC", "PS"]},
+  {name:"FIFA 96",emoji:"⚽",genre:"Sports",year:1995,platforms:["PC", "PS"]},
+  {name:"FIFA Soccer 95",emoji:"⚽",genre:"Sports",year:1994,platforms:["PC", "PS"]},
+  {name:"EA Sports FC 26",emoji:"⚽",genre:"Sports",year:2025,platforms:["PC", "PS", "Xbox", "Switch"]},
+  {name:"eFootball 2026",emoji:"⚽",genre:"Sports",year:2025,platforms:["PC", "PS", "Xbox", "Mobile"]},
+  {name:"eFootball 2025",emoji:"⚽",genre:"Sports",year:2024,platforms:["PC", "PS", "Xbox", "Mobile"]},
+  {name:"eFootball 2024",emoji:"⚽",genre:"Sports",year:2023,platforms:["PC", "PS", "Xbox", "Mobile"]},
+  {name:"eFootball 2023",emoji:"⚽",genre:"Sports",year:2022,platforms:["PC", "PS", "Xbox", "Mobile"]},
+  {name:"eFootball PES 2021",emoji:"⚽",genre:"Sports",year:2020,platforms:["PC", "PS", "Xbox"]},
+  {name:"eFootball PES 2020",emoji:"⚽",genre:"Sports",year:2019,platforms:["PC", "PS", "Xbox"]},
+  {name:"PES 2019",emoji:"⚽",genre:"Sports",year:2018,platforms:["PC", "PS", "Xbox"]},
+  {name:"PES 2018",emoji:"⚽",genre:"Sports",year:2017,platforms:["PC", "PS", "Xbox"]},
+  {name:"PES 2017",emoji:"⚽",genre:"Sports",year:2016,platforms:["PC", "PS", "Xbox"]},
+  {name:"PES 2016",emoji:"⚽",genre:"Sports",year:2015,platforms:["PC", "PS", "Xbox"]},
+  {name:"PES 2015",emoji:"⚽",genre:"Sports",year:2014,platforms:["PC", "PS", "Xbox"]},
+  {name:"PES 2014",emoji:"⚽",genre:"Sports",year:2013,platforms:["PC", "PS", "Xbox"]},
+  {name:"PES 2013",emoji:"⚽",genre:"Sports",year:2012,platforms:["PC", "PS", "Xbox"]},
+  {name:"PES 2012",emoji:"⚽",genre:"Sports",year:2011,platforms:["PC", "PS", "Xbox"]},
+  {name:"PES 2011",emoji:"⚽",genre:"Sports",year:2010,platforms:["PC", "PS", "Xbox"]},
+  {name:"PES 2010",emoji:"⚽",genre:"Sports",year:2009,platforms:["PC", "PS", "Xbox"]},
+  {name:"PES 2009",emoji:"⚽",genre:"Sports",year:2008,platforms:["PC", "PS", "Xbox"]},
+  {name:"PES 2008",emoji:"⚽",genre:"Sports",year:2007,platforms:["PC", "PS", "Xbox"]},
+  {name:"PES 6",emoji:"⚽",genre:"Sports",year:2006,platforms:["PC", "PS", "Xbox"]},
+  {name:"PES 5",emoji:"⚽",genre:"Sports",year:2005,platforms:["PC", "PS", "Xbox"]},
+  {name:"PES 4",emoji:"⚽",genre:"Sports",year:2004,platforms:["PC", "PS", "Xbox"]},
+  {name:"PES 3",emoji:"⚽",genre:"Sports",year:2003,platforms:["PC", "PS", "Xbox"]},
+  {name:"PES 2 (WE2002)",emoji:"⚽",genre:"Sports",year:2002,platforms:["PC", "PS"]},
+  {name:"PES (ISS Pro Evolution)",emoji:"⚽",genre:"Sports",year:2001,platforms:["PC", "PS"]},
+  {name:"Super Meat Boy",emoji:"🍖",genre:"Platformer",year:2010,platforms:["PC", "PS", "Xbox", "Switch"]},
+  {name:"House Flipper",emoji:"🏚️",genre:"Simulation",year:2018,platforms:["PC", "PS", "Xbox"]},
+  {name:"Call of Duty: Modern Warfare 2 (CPM2)",emoji:"🔫",genre:"FPS",year:2022,platforms:["PC", "PS", "Xbox"]},
+  {name:"Call of Duty: Modern Warfare (CPM)",emoji:"🔫",genre:"FPS",year:2019,platforms:["PC", "PS", "Xbox"]},
+  {name:"Forza (All)",emoji:"🏎️",genre:"Racing",year:2023,platforms:["PC", "Xbox"]},
+  {name:"Marvel's Spider-Man: Miles Morales",emoji:"🕸️",genre:"Action-Adventure",year:2020,platforms:["PC", "PS"]},
+  {name:"Ghost of Yōtei",emoji:"🗺️",genre:"Action-Adventure",year:2025,platforms:["PS"]},
+  {name:"Marvel's Spider-Man 2",emoji:"🕸️",genre:"Action-Adventure",year:2023,platforms:["PS"]},
+  {name:"Hollow Knight",emoji:"🐞",genre:"Metroidvania",year:2017,platforms:["PC", "PS", "Xbox", "Switch"]},
+  {name:"Need for Speed Heat",emoji:"🏎️",genre:"Racing",year:2019,platforms:["PC", "PS", "Xbox"]},
+  {name:"Hollow Knight: Silksong",emoji:"🐞",genre:"Metroidvania",year:2025,platforms:["PC", "PS", "Xbox", "Switch"]},
+  {name:"Among Us",emoji:"👨‍🚀",genre:"Social Deduction",year:2018,platforms:["PC", "Mobile", "Switch"]},
+  {name:"Subway Surfers",emoji:"🚇",genre:"Endless Runner",year:2012,platforms:["Mobile"]},
+  {name:"Clash of Clans",emoji:"🛡️",genre:"Strategy",year:2012,platforms:["Mobile"]},
+  {name:"Brawl Stars",emoji:"⭐",genre:"Multiplayer Battle",year:2018,platforms:["Mobile"]},
+  {name:"Genshin Impact",emoji:"⚔️",genre:"Action RPG",year:2020,platforms:["PC", "PS", "Mobile"]},
+  {name:"Call of Duty: Mobile",emoji:"🔫",genre:"FPS",year:2019,platforms:["Mobile"]},
+  {name:"Candy Crush Saga",emoji:"🍬",genre:"Puzzle",year:2012,platforms:["Mobile"]},
+  {name:"Mobile Legends: Bang Bang",emoji:"🛡️",genre:"MOBA",year:2016,platforms:["Mobile"]},
+  {name:"Pokémon GO",emoji:"📍",genre:"AR Adventure",year:2016,platforms:["Mobile"]}
+]
+
+const TIERS = [
+  {label:"S",color:"#e63946",bg:"#2a0a0c"},
+  {label:"A",color:"#f4a261",bg:"#2a1a08"},
+  {label:"B",color:"#f4c430",bg:"#2a2208"},
+  {label:"C",color:"#57cc99",bg:"#0a2a18"},
+  {label:"D",color:"#4a8fff",bg:"#0a1a2a"},
+  {label:"F",color:"#6b7280",bg:"#1a1a1a"},
+];
+
+let topTen = Array(10).fill(null);
+let ratings = {};
+let notes = {};
+let dragSrcIdx = null;
+let activeFilter = "All";
+let activePlatFilter = "All";
+let exportTheme = "dark";
+let exportFormat = "standard";
+let tierData = {};
+let tierGames = [...GAMES];
+let friendList = Array(10).fill(null);
+let currentSort = "default";
+let customGames = [];
+
+// ============ INIT ============
+function init() {
+  TIERS.forEach(t => tierData[t.label] = []);
+
+  // Genre filter buttons
+  const genres = ["All", ...new Set(GAMES.map(g=>g.genre))];
+  const fb = document.getElementById('filter-btns');
+  genres.forEach(g => {
+    const b = document.createElement('button');
+    b.className = 'filter-btn'+(g==='All'?' active':'');
+    b.textContent = g;
+    b.onclick = () => { activeFilter=g; document.querySelectorAll('.filter-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active'); filterGames(); };
+    fb.appendChild(b);
+  });
+
+  // Platform filter
+  const plats = ["All","PC","PS","Xbox","Switch","Mobile"];
+  const pb = document.getElementById('plat-btns');
+  plats.forEach(p => {
+    const b = document.createElement('button');
+    b.className = 'plat-btn'+(p==='All'?' active':'');
+    const icons = {PC:'🖥️',PS:'🎮',Xbox:'🟢',Switch:'🔴',Mobile:'📱',All:'🌐'};
+    b.textContent = (icons[p]||'')+(p==='All'?' All':' '+p);
+    b.onclick = () => { activePlatFilter=p; document.querySelectorAll('.plat-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active'); filterGames(); };
+    pb.appendChild(b);
+  });
+
+  // Load from URL if share link
+  loadFromURL();
+  renderPool();
+  renderRank();
+  renderTier();
+}
+
+// ============ POOL ============
+function getAllGames() { return [...GAMES, ...customGames]; }
+
+function renderPool() {
+  const grid = document.getElementById('game-grid');
+  let games = getAllGames();
+  if(currentSort==='alpha') games = [...games].sort((a,b)=>a.name.localeCompare(b.name));
+  else if(currentSort==='year-new') games = [...games].sort((a,b)=>b.year-a.year);
+  else if(currentSort==='year-old') games = [...games].sort((a,b)=>a.year-b.year);
+  else if(currentSort==='genre') games = [...games].sort((a,b)=>a.genre.localeCompare(b.genre));
+
+  grid.innerHTML = '';
+  const addedNames = new Set(topTen.filter(Boolean).map(g=>g.name));
+  let shown=0;
+  games.forEach((g,i) => {
+    const q = document.getElementById('search').value.toLowerCase();
+    const matchQ = g.name.toLowerCase().includes(q) || g.genre.toLowerCase().includes(q);
+    const matchF = activeFilter==='All' || g.genre===activeFilter;
+    const matchP = activePlatFilter==='All' || (g.platforms||[]).includes(activePlatFilter);
+    if(!matchQ || !matchF || !matchP) return;
+    shown++;
+    const div = document.createElement('div');
+    div.className = 'game-card'+(addedNames.has(g.name)?' added':'');
+    div.dataset.idx = i;
+    div.innerHTML = `
+      <span class="emoji">${g.emoji}</span>
+      <div class="name">${g.name}</div>
+      <div class="meta"><span class="genre-badge">${g.genre}</span><span class="year-badge">${g.year}</span></div>
+      <div class="plat-icons">${(g.platforms||[]).map(p=>({PC:'🖥️',PS:'🎮',Xbox:'🟢',Switch:'🔴',Mobile:'📱'}[p]||p)).join(' ')}</div>
+      <span class="add-badge">+ ADD</span>`;
+    div.onclick = () => { const all=getAllGames(); addGame(all.indexOf(g)); };
+    grid.appendChild(div);
+  });
+  document.getElementById('game-count').textContent = `${shown} games`;
+}
+
+function filterGames() { renderPool(); }
+function sortGames(v) { currentSort=v; renderPool(); }
+
+function addCustomGame() {
+  const emoji = document.getElementById('custom-emoji').value.trim()||'🎮';
+  const name = document.getElementById('custom-name').value.trim();
+  const genre = document.getElementById('custom-genre').value.trim()||'Other';
+  const year = parseInt(document.getElementById('custom-year').value)||2024;
+  if(!name){ showToast('Enter a game name'); return; }
+  const g = {name,emoji,genre,year,platforms:['PC'],custom:true};
+  customGames.push(g);
+  document.getElementById('custom-name').value='';
+  document.getElementById('custom-year').value='';
+  renderPool();
+  showToast(`${emoji} ${name} added to the pool!`);
+}
+
+function randomGame() {
+  const all = getAllGames();
+  const unranked = all.filter(g => !topTen.some(x=>x&&x.name===g.name));
+  if(!unranked.length){ showToast('All games are ranked!'); return; }
+  const g = unranked[Math.floor(Math.random()*unranked.length)];
+  addGame(all.indexOf(g));
+  showToast(`🎲 Random pick: ${g.name}`);
+}
+
+// ============ TOP 10 ============
+function addGame(gameIdx) {
+  const g = getAllGames()[gameIdx];
+  if(!g) return;
+  if(topTen.some(x=>x&&x.name===g.name)){ showToast('Already in your list!'); return; }
+  const slot = topTen.findIndex(x=>x===null);
+  if(slot===-1){ showToast('Top 10 is full! Remove a game first.'); return; }
+  topTen[slot]=g;
+  renderRank();
+  renderPool();
+  updateCompare();
+}
+
+function removeGame(slot) {
+  delete ratings[topTen[slot].name];
+  delete notes[topTen[slot].name];
+  topTen[slot]=null;
+  const filled = topTen.filter(Boolean);
+  topTen = [...filled, ...Array(10-filled.length).fill(null)];
+  renderRank();
+  renderPool();
+  updateCompare();
+}
+
+function clearAll() {
+  topTen=Array(10).fill(null);
+  ratings={};notes={};
+  renderRank();renderPool();updateCompare();
+}
+
+function setRating(name,val) {
+  ratings[name]=val;
+  renderRank();
+}
+
+function setNote(name,val){ notes[name]=val; }
+
+function renderRank() {
+  const list = document.getElementById('rank-list');
+  list.innerHTML='';
+  topTen.forEach((g,i) => {
+    const div = document.createElement('div');
+    div.className='rank-item'+(g?'':' empty');
+    div.draggable=!!g;
+    div.dataset.slot=i;
+    const numClass=i===0?'gold':i===1?'silver':i===2?'bronze':'';
+    const numEl=`<span class="rank-num ${numClass}">${i+1}</span>`;
+    if(g){
+      const r=ratings[g.name]||0;
+      const starsHtml=`<div class="stars">${[1,2,3,4,5].map(s=>`<span class="star${s<=r?' on':''}" onclick="setRating('${g.name.replace(/'/g,"\\'")}',${s})">★</span>`).join('')}</div>`;
+      const noteVal=notes[g.name]||'';
+      div.innerHTML=`${numEl}<span class="rank-emoji">${g.emoji}</span>
+        <div class="rank-info">
+          <div class="rank-name">${g.name}</div>
+          ${starsHtml}
+          <div class="rank-note" onclick="editNote(this,'${g.name.replace(/'/g,"\\'")}')">
+            ${noteVal ? noteVal : '<span style="color:var(--muted);font-style:italic">Add a note…</span>'}
+          </div>
+        </div>
+        <div class="rank-actions"><button class="rank-remove" title="Remove" onclick="removeGame(${i})">✕</button></div>`;
+      div.addEventListener('dragstart',()=>{dragSrcIdx=i;div.classList.add('dragging');});
+      div.addEventListener('dragend',()=>{div.classList.remove('dragging');document.querySelectorAll('.rank-item').forEach(x=>x.classList.remove('drag-over'));});
+      div.addEventListener('dragover',e=>{e.preventDefault();if(dragSrcIdx!==i)div.classList.add('drag-over');});
+      div.addEventListener('dragleave',()=>div.classList.remove('drag-over'));
+      div.addEventListener('drop',e=>{e.preventDefault();if(dragSrcIdx!==null&&dragSrcIdx!==i){[topTen[dragSrcIdx],topTen[i]]=[topTen[i],topTen[dragSrcIdx]];dragSrcIdx=null;renderRank();}});
+    } else {
+      div.innerHTML=`${numEl}<span class="empty-slot">— click a game to add —</span>`;
+    }
+    list.appendChild(div);
+  });
+  const count=topTen.filter(Boolean).length;
+  document.getElementById('counter').textContent=`${count}/10`;
+  document.getElementById('export-btn').disabled=count===0;
+}
+
+function editNote(el, name) {
+  if(el.querySelector('input')) return;
+  const cur=notes[name]||'';
+  el.innerHTML=`<input type="text" value="${cur.replace(/"/g,'&quot;')}" placeholder="Add your thoughts…" maxlength="60">`;
+  const inp=el.querySelector('input');
+  inp.focus();
+  inp.onblur=()=>{ notes[name]=inp.value; renderRank(); };
+  inp.onkeydown=e=>{ if(e.key==='Enter') inp.blur(); };
+}
+
+// ============ EXPORT ============
+function setExportTheme(t,el) {
+  exportTheme=t;
+  document.querySelectorAll('.theme-dot').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active');
+}
+function setFormat(f,el) {
+  exportFormat=f;
+  document.querySelectorAll('.fmt-btn').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active');
+}
+
+async function exportImage() {
+  const filled=topTen.filter(Boolean);
+  if(!filled.length) return;
+  const username=document.getElementById('username').value.trim();
+  const card=document.getElementById('export-card');
+
+  const themes={
+    dark:{bg:'#0b0c10',rowBg:'#13141a',border:'#2a2d3e',text:'#eef0f8',muted:'#6b7280',accent:'#e63946'},
+    neon:{bg:'#001a00',rowBg:'#002a00',border:'#00ff41',text:'#ccffcc',muted:'#009900',accent:'#00ff41'},
+    light:{bg:'#f0f0f5',rowBg:'#ffffff',border:'#ddd',text:'#111111',muted:'#666',accent:'#e63946'},
+    retro:{bg:'#1a0a00',rowBg:'#2a1400',border:'#ff8c00',text:'#ffe4b5',muted:'#cc7a00',accent:'#ff4500'},
+  };
+  const th=themes[exportTheme]||themes.dark;
+  const rankColors=['#f4c430','#c0c0c0','#cd7f32'];
+
+  let w=600; if(exportFormat==='wide') w=800; if(exportFormat==='story') w=450;
+
+  card.style.width=w+'px';
+  card.style.background=th.bg;
+  card.style.color=th.text;
+
+  card.innerHTML=`
+    <div class="ex-title ${exportTheme}">${username?username.toUpperCase()+"'S ":''}TOP ${filled.length} GAMES</div>
+    ${username?`<div class="ex-by" style="color:${th.muted}">by ${username}</div>`:''}
+    <div class="ex-sub" style="color:${th.muted}">RANKER KING</div>
+    ${filled.map((g,i)=>`
+      <div class="ex-row" style="background:${th.rowBg};border-color:${i<3?rankColors[i]:th.border}">
+        <span class="ex-num" style="color:${i===0?'#f4c430':i===1?'#c0c0c0':i===2?'#cd7f32':th.muted}">${i+1}</span>
+        <span class="ex-emoji">${g.emoji}</span>
+        <div class="ex-info">
+          <div class="ex-name" style="color:${th.text}">${g.name}</div>
+          ${notes[g.name]?`<div class="ex-note" style="color:${th.muted}">${notes[g.name]}</div>`:''}
+          ${ratings[g.name]?`<div class="ex-stars">${'★'.repeat(ratings[g.name])}${'☆'.repeat(5-ratings[g.name])}</div>`:''}
+        </div>
+        <div style="font-size:10px;color:${th.muted}">${g.year}</div>
+      </div>
+    `).join('')}
+    <div class="ex-footer" style="color:${th.muted}">RANKER KING • Share yours!</div>
+  `;
+
+  showToast('Generating image…');
+  await new Promise(r=>setTimeout(r,120));
+  try {
+    const canvas=await html2canvas(card,{backgroundColor:th.bg,scale:2,useCORS:true,logging:false});
+    const link=document.createElement('a');
+    link.download=`${username||'my'}-top-${filled.length}-games.png`;
+    link.href=canvas.toDataURL('image/png');
+    link.click();
+    showToast('✅ Image saved!');
+  } catch(e){ showToast('Export failed. Try Chrome/Firefox.'); }
+}
+
+// ============ SHARE LINK ============
+function generateShareLink() {
+  const filled=topTen.filter(Boolean);
+  if(!filled.length){ showToast('Add some games first!'); return; }
+  const names=filled.map(g=>encodeURIComponent(g.name)).join(',');
+  const user=encodeURIComponent(document.getElementById('username').value.trim());
+  const url=window.location.href.split('?')[0]+'?list='+names+'&user='+user;
+  document.getElementById('share-box').style.display='flex';
+  document.getElementById('share-url').value=url;
+  navigator.clipboard.writeText(url).then(()=>showToast('🔗 Link copied!')).catch(()=>showToast('Copy the link above!'));
+}
+
+function loadFromURL() {
+  const p=new URLSearchParams(window.location.search);
+  const list=p.get('list');
+  const user=p.get('user');
+  if(user) document.getElementById('username').value=decodeURIComponent(user);
+  if(list){
+    const names=list.split(',').map(n=>decodeURIComponent(n));
+    const all=getAllGames();
+    names.forEach((name,i)=>{
+      if(i>=10) return;
+      const g=all.find(x=>x.name===name);
+      if(g) topTen[i]=g;
+    });
+  }
+}
+
+// ============ TIER LIST ============
+let tierDragGame=null;
+let tierDragFrom=null;
+
+function renderTier() {
+  const container=document.getElementById('tier-rows');
+  container.innerHTML='';
+  TIERS.forEach(t=>{
+    const row=document.createElement('div');
+    row.className='tier-row';
+    row.innerHTML=`
+      <div class="tier-label" style="background:${t.bg};color:${t.color};" contenteditable="true">${t.label}</div>
+      <div class="tier-games" id="tier-${t.label}" data-tier="${t.label}"></div>
+    `;
+    container.appendChild(row);
+    const zone=row.querySelector('.tier-games');
+    zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('drag-over');});
+    zone.addEventListener('dragleave',()=>zone.classList.remove('drag-over'));
+    zone.addEventListener('drop',e=>{
+      e.preventDefault();zone.classList.remove('drag-over');
+      if(!tierDragGame) return;
+      if(tierDragFrom && tierDragFrom!==t.label){ tierData[tierDragFrom]=tierData[tierDragFrom].filter(x=>x.name!==tierDragGame.name); }
+      else if(!tierDragFrom) { tierGames=tierGames.filter(x=>x.name!==tierDragGame.name); }
+      if(!tierData[t.label].some(x=>x.name===tierDragGame.name)) tierData[t.label].push(tierDragGame);
+      tierDragGame=null;tierDragFrom=null;
+      renderTier();
+    });
+  });
+  TIERS.forEach(t=>{
+    const zone=document.getElementById('tier-'+t.label);
+    tierData[t.label].forEach(g=>{
+      zone.appendChild(makeTierChip(g,t.label));
+    });
+  });
+  renderTierUnranked();
+}
+
+function makeTierChip(g,fromTier) {
+  const chip=document.createElement('div');
+  chip.className='tier-chip';
+  chip.draggable=true;
+  chip.innerHTML=`${g.emoji} ${g.name}<button class="rm" title="Remove">✕</button>`;
+  chip.addEventListener('dragstart',()=>{tierDragGame=g;tierDragFrom=fromTier;});
+  chip.querySelector('.rm').onclick=()=>{
+    if(fromTier) tierData[fromTier]=tierData[fromTier].filter(x=>x.name!==g.name);
+    if(!tierGames.some(x=>x.name===g.name)) tierGames.push(g);
+    renderTier();
+  };
+  return chip;
+}
+
+function renderTierUnranked() {
+  const zone=document.getElementById('tier-unranked');
+  zone.innerHTML='';
+  zone.addEventListener('dragover',e=>{e.preventDefault();zone.style.borderColor='var(--accent)';});
+  zone.addEventListener('dragleave',()=>zone.style.borderColor='');
+  zone.addEventListener('drop',e=>{
+    e.preventDefault();zone.style.borderColor='';
+    if(!tierDragGame) return;
+    if(tierDragFrom){tierData[tierDragFrom]=tierData[tierDragFrom].filter(x=>x.name!==tierDragGame.name);}
+    if(!tierGames.some(x=>x.name===tierDragGame.name)) tierGames.push(tierDragGame);
+    tierDragGame=null;tierDragFrom=null;renderTier();
+  });
+  tierGames.forEach(g=>{
+    const chip=document.createElement('div');
+    chip.className='tier-chip';
+    chip.draggable=true;
+    chip.innerHTML=`${g.emoji} ${g.name}`;
+    chip.addEventListener('dragstart',()=>{tierDragGame=g;tierDragFrom=null;});
+    zone.appendChild(chip);
+  });
+}
+
+function clearTier() {
+  TIERS.forEach(t=>{tierGames.push(...tierData[t.label]);tierData[t.label]=[];});
+  renderTier();
+}
+
+async function exportTier() {
+  const card=document.getElementById('export-card');
+  const username=document.getElementById('username').value.trim();
+  card.style.width='700px';
+  card.style.background='#0b0c10';
+  card.style.color='#eef0f8';
+
+  const tierColors={'S':'#e63946','A':'#f4a261','B':'#f4c430','C':'#57cc99','D':'#4a8fff','F':'#6b7280'};
+  card.innerHTML=`
+    <div class="ex-title">${username?username.toUpperCase()+"'S ":''}TIER LIST</div>
+    <div class="ex-sub">RANKER KING</div>
+    ${TIERS.map(t=>tierData[t.label].length?`
+      <div style="display:flex;gap:8px;margin-bottom:6px;align-items:flex-start;">
+        <div style="width:44px;height:44px;background:${t.bg};color:${tierColors[t.label]};display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:22px;border-radius:6px;flex-shrink:0;">${t.label}</div>
+        <div style="flex:1;background:#13141a;border:1px solid #2a2d3e;border-radius:8px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;min-height:44px;">
+          ${tierData[t.label].map(g=>`<span style="background:#1e2030;border:1px solid #2a2d3e;border-radius:6px;padding:4px 8px;font-size:12px;">${g.emoji} ${g.name}</span>`).join('')}
+        </div>
+      </div>
+    `:'').join('')}
+    <div class="ex-footer">RANKER KING • Share yours!</div>
+  `;
+  showToast('Generating tier list…');
+  await new Promise(r=>setTimeout(r,100));
+  try {
+    const canvas=await html2canvas(card,{backgroundColor:'#0b0c10',scale:2,useCORS:true,logging:false});
+    const link=document.createElement('a');
+    link.download=`${username||'my'}-tier-list.png`;
+    link.href=canvas.toDataURL('image/png');
+    link.click();
+    showToast('✅ Tier list saved!');
+  } catch(e){ showToast('Export failed.'); }
+}
+
+// ============ COMPARE ============
+function updateCompare() {
+  const mine=document.getElementById('cmp-mine');
+  mine.innerHTML='';
+  topTen.filter(Boolean).forEach((g,i)=>{
+    const isMatch=friendList.some(x=>x&&x.name===g.name);
+    const div=document.createElement('div');
+    div.className='compare-item '+(isMatch?'match':'nomatch');
+    div.innerHTML=`<span class="cmp-num">${i+1}</span><span>${g.emoji}</span><span>${g.name}</span>${isMatch?'<span style="margin-left:auto;font-size:10px;color:#57cc99">✓ match</span>':''}`;
+    mine.appendChild(div);
+  });
+  renderFriendPicker();
+  calcOverlap();
+}
+
+function renderFriendPicker() {
+  const fl=document.getElementById('cmp-friend-list');
+  fl.innerHTML='';
+  friendList.forEach((g,i)=>{
+    const div=document.createElement('div');
+    div.className='compare-item nomatch';
+    div.style.position='relative';
+    if(g){
+      div.innerHTML=`<span class="cmp-num">${i+1}</span><span>${g.emoji}</span><span>${g.name}</span><button style="margin-left:auto;background:none;border:none;color:var(--muted);cursor:pointer;font-size:11px;" onclick="removeFriend(${i})">✕</button>`;
+    } else {
+      div.innerHTML=`<span class="cmp-num">${i+1}</span><span style="color:var(--muted);font-size:11px;font-style:italic">empty</span>`;
+    }
+    fl.appendChild(div);
+  });
+
+  const ctrl=document.getElementById('cmp-friend-controls');
+  ctrl.innerHTML='<div style="font-size:11px;color:var(--muted);margin-bottom:6px;width:100%;font-weight:600;">PICK GAMES FOR FRIEND\'S LIST:</div>';
+  const all=getAllGames();
+  all.slice(0,20).forEach(g=>{
+    if(friendList.some(x=>x&&x.name===g.name)) return;
+    const b=document.createElement('button');
+    b.style.cssText='background:var(--card);border:1px solid var(--border);color:var(--text);padding:4px 8px;border-radius:6px;font-size:11px;cursor:pointer;transition:all .2s;';
+    b.textContent=g.emoji+' '+g.name;
+    b.onmouseover=()=>b.style.borderColor='var(--accent)';
+    b.onmouseout=()=>b.style.borderColor='var(--border)';
+    b.onclick=()=>addFriendGame(g);
+    ctrl.appendChild(b);
+  });
+}
+
+function addFriendGame(g) {
+  if(friendList.some(x=>x&&x.name===g.name)) return;
+  const slot=friendList.findIndex(x=>x===null);
+  if(slot===-1){ showToast("Friend's list is full!"); return; }
+  friendList[slot]=g;
+  updateCompare();
+}
+
+function removeFriend(i) {
+  friendList[i]=null;
+  const filled=friendList.filter(Boolean);
+  friendList=[...filled,...Array(10-filled.length).fill(null)];
+  updateCompare();
+}
+
+function calcOverlap() {
+  const mine=topTen.filter(Boolean).map(g=>g.name);
+  const friend=friendList.filter(Boolean).map(g=>g.name);
+  if(!mine.length||!friend.length){
+    document.getElementById('overlap-pct').textContent='—';
+    document.getElementById('overlap-desc').textContent='Build both lists to see overlap';
+    return;
+  }
+  const shared=mine.filter(n=>friend.includes(n));
+  const pct=Math.round(shared.length/Math.max(mine.length,friend.length)*100);
+  document.getElementById('overlap-pct').textContent=pct+'%';
+  document.getElementById('overlap-desc').textContent=`${shared.length} games in common: ${shared.join(', ')||'none'}`;
+}
+
+// ============ TABS ============
+function switchTab(tab, el) {
+  document.querySelectorAll('[id^="tab-"]').forEach(x=>x.style.display='none');
+  document.getElementById('tab-'+tab).style.display='block';
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active');
+  if(tab==='compare') updateCompare();
+  if(tab==='tier') renderTier();
+}
+
+// ============ THEME ============
+let bodyTheme=0;
+const bodyThemes=[
+  {'--bg':'#0b0c10','--card':'#1a1c25','--accent':'#e63946'},
+  {'--bg':'#0d0d1a','--card':'#1a1a2e','--accent':'#7c3aed'},
+  {'--bg':'#0a1628','--card':'#112240','--accent':'#00d4ff'},
+];
+function cycleTheme() {
+  bodyTheme=(bodyTheme+1)%bodyThemes.length;
+  const t=bodyThemes[bodyTheme];
+  Object.entries(t).forEach(([k,v])=>document.documentElement.style.setProperty(k,v));
+}
+
+// ============ TOAST ============
+let toastT;
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+init();
+</script>
+</body>
+</html>
